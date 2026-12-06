@@ -248,6 +248,13 @@ def apply_xp(skill, amount: float, cfg: dict | None = None) -> dict:
     返回实际入账明细（统一一位小数）
     """
     now = datetime.now(timezone.utc)
+
+    # 有实际进账就刷新最近活跃：遗忘度从 0 重新计
+    if amount and amount > 0:
+        skill.last_active = now
+        if getattr(skill, "forget_manual", None) is not None:
+            skill.forget_manual = None
+
     cap = segment_max(skill.level, cfg)
     result = {"progress": 0.0, "overflow": 0.0, "saturated": False}
 

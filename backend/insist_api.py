@@ -181,6 +181,9 @@ def update_skill(skill_id: str, req: SkillUpdate, current_user: User = Depends(r
         skill.overflow_since = None
     if req.xp is not None:
         skill.xp = max(0.0, float(req.xp))
+        # 手动改 XP 也算一次活跃，遗忘度重新计
+        skill.last_active = datetime.now(timezone.utc)
+        skill.forget_manual = None
     if req.forget_manual is not None:
         skill.forget_manual = req.forget_manual
     db.commit()
